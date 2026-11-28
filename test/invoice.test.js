@@ -49,7 +49,7 @@ test('CURRENT BEHAVIOUR: order #1001 uses the supplied 5% and 12% gstRate values
   assert.equal(checkoutFigures.total, 980);
 });
 
-test('CURRENT BEHAVIOUR: order #1002 applies SAVE10 to subtotal plus GST on the invoice', () => {
+test('CURRENT BEHAVIOUR: order #1002 applies SAVE10 to subtotal before GST', () => {
   const items = [
     { id: 1, name: 'Rice', sku: 'STP-001', price: 400, qty: 1, hsn: '1006', gstRate: 5 },
     { id: 6, name: 'Ghee', sku: 'DRY-001', price: 600, qty: 1, hsn: '0405', gstRate: 12 }
@@ -58,22 +58,22 @@ test('CURRENT BEHAVIOUR: order #1002 applies SAVE10 to subtotal plus GST on the 
 
   assert.deepEqual(invoiceFigures, {
     subtotal: 1000,
-    discount: 109.2,
-    tax: 92,
-    cgst: 46,
-    sgst: 46,
+    discount: 100,
+    tax: 82.8,
+    cgst: 41.4,
+    sgst: 41.4,
     total: 982.8,
     rows: [
-      { name: 'Rice', sku: 'STP-001', hsn: '1006', qty: 1, price: 400, gstPercent: 5, line: 400, lineTax: 20 },
-      { name: 'Ghee', sku: 'DRY-001', hsn: '0405', qty: 1, price: 600, gstPercent: 12, line: 600, lineTax: 72 }
+      { name: 'Rice', sku: 'STP-001', hsn: '1006', qty: 1, price: 400, gstPercent: 5, line: 400, lineTax: 18 },
+      { name: 'Ghee', sku: 'DRY-001', hsn: '0405', qty: 1, price: 600, gstPercent: 12, line: 600, lineTax: 64.8 }
     ]
   });
-  assert.equal(checkoutFigures.discount, 100);
-  assert.equal(checkoutFigures.tax, 82.8);
-  assert.equal(checkoutFigures.total, 982.8);
+  assert.equal(invoiceFigures.discount, checkoutFigures.discount);
+  assert.equal(invoiceFigures.tax, checkoutFigures.tax);
+  assert.equal(invoiceFigures.total, checkoutFigures.total);
 });
 
-test('CURRENT BEHAVIOUR: order #1004 invoice does not enforce SAVE10 maxDiscount on subtotal ₹2,240', () => {
+test('CURRENT BEHAVIOUR: order #1004 enforces SAVE10 maximum discount on subtotal ₹2,240', () => {
   const items = [
     { id: 1, name: 'Rice', sku: 'STP-001', price: 1000, qty: 1, hsn: '1006', gstRate: 5 },
     { id: 6, name: 'Ghee', sku: 'DRY-001', price: 1240, qty: 1, hsn: '0405', gstRate: 12 }
@@ -82,19 +82,19 @@ test('CURRENT BEHAVIOUR: order #1004 invoice does not enforce SAVE10 maxDiscount
 
   assert.deepEqual(invoiceFigures, {
     subtotal: 2240,
-    discount: 243.88,
-    tax: 198.8,
-    cgst: 99.4,
-    sgst: 99.4,
-    total: 2194.92,
+    discount: 150,
+    tax: 185.49,
+    cgst: 92.75,
+    sgst: 92.74,
+    total: 2275.49,
     rows: [
-      { name: 'Rice', sku: 'STP-001', hsn: '1006', qty: 1, price: 1000, gstPercent: 5, line: 1000, lineTax: 50 },
-      { name: 'Ghee', sku: 'DRY-001', hsn: '0405', qty: 1, price: 1240, gstPercent: 12, line: 1240, lineTax: 148.8 }
+      { name: 'Rice', sku: 'STP-001', hsn: '1006', qty: 1, price: 1000, gstPercent: 5, line: 1000, lineTax: 46.65 },
+      { name: 'Ghee', sku: 'DRY-001', hsn: '0405', qty: 1, price: 1240, gstPercent: 12, line: 1240, lineTax: 138.84 }
     ]
   });
-  assert.equal(checkoutFigures.discount, 150);
-  assert.equal(checkoutFigures.tax, 185.49);
-  assert.equal(checkoutFigures.total, 2275.49);
+  assert.equal(invoiceFigures.discount, checkoutFigures.discount);
+  assert.equal(invoiceFigures.tax, checkoutFigures.tax);
+  assert.equal(invoiceFigures.total, checkoutFigures.total);
 });
 
 test('CURRENT BEHAVIOUR: order #1008 with only 18% items and no coupon matches checkout totals', () => {
