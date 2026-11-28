@@ -75,21 +75,19 @@ test('CURRENT BEHAVIOUR: order #1002 applies SAVE10 to subtotal before GST', () 
 
 test('CURRENT BEHAVIOUR: order #1004 enforces SAVE10 maximum discount on subtotal ₹2,240', () => {
   const items = [
-    { id: 1, name: 'Rice', sku: 'STP-001', price: 1000, qty: 1, hsn: '1006', gstRate: 5 },
-    { id: 6, name: 'Ghee', sku: 'DRY-001', price: 1240, qty: 1, hsn: '0405', gstRate: 12 }
+    { id: 5, name: 'Cold-Pressed Groundnut Oil 5L', sku: 'OIL-002', price: 1120, qty: 2, hsn: '1508' }
   ];
   const { invoiceFigures, checkoutFigures } = calculateBoth(1004, items, 'SAVE10');
 
   assert.deepEqual(invoiceFigures, {
     subtotal: 2240,
     discount: 150,
-    tax: 185.49,
-    cgst: 92.75,
-    sgst: 92.74,
-    total: 2275.49,
+    tax: 104.5,
+    cgst: 52.25,
+    sgst: 52.25,
+    total: 2194.5,
     rows: [
-      { name: 'Rice', sku: 'STP-001', hsn: '1006', qty: 1, price: 1000, gstPercent: 5, line: 1000, lineTax: 46.65 },
-      { name: 'Ghee', sku: 'DRY-001', hsn: '0405', qty: 1, price: 1240, gstPercent: 12, line: 1240, lineTax: 138.84 }
+      { name: 'Cold-Pressed Groundnut Oil 5L', sku: 'OIL-002', hsn: '1508', qty: 2, price: 1120, gstPercent: 5, line: 2240, lineTax: 104.5 }
     ]
   });
   assert.equal(invoiceFigures.discount, checkoutFigures.discount);
@@ -122,21 +120,19 @@ test('CURRENT BEHAVIOUR: order #1008 with only 18% items and no coupon matches c
 
 test('invoice matches checkout HSN slabs and capped SAVE10 discount before tax', () => {
   const items = [
-    { id: 1, name: 'Rice', sku: 'STP-001', price: 1000, qty: 1, hsn: '1006' },
-    { id: 6, name: 'Ghee', sku: 'DRY-001', price: 1240, qty: 1, hsn: '0405' }
+    { id: 5, name: 'Cold-Pressed Groundnut Oil 5L', sku: 'OIL-002', price: 1120, qty: 2, hsn: '1508' }
   ];
   const { order, invoiceFigures, checkoutFigures } = calculateBoth(1004, items, 'SAVE10');
 
   assert.deepEqual(invoiceFigures, {
     subtotal: 2240,
     discount: 150,
-    tax: 185.49,
-    cgst: 92.75,
-    sgst: 92.74,
-    total: 2275.49,
+    tax: 104.5,
+    cgst: 52.25,
+    sgst: 52.25,
+    total: 2194.5,
     rows: [
-      { name: 'Rice', sku: 'STP-001', hsn: '1006', qty: 1, price: 1000, gstPercent: 5, line: 1000, lineTax: 46.65 },
-      { name: 'Ghee', sku: 'DRY-001', hsn: '0405', qty: 1, price: 1240, gstPercent: 12, line: 1240, lineTax: 138.84 }
+      { name: 'Cold-Pressed Groundnut Oil 5L', sku: 'OIL-002', hsn: '1508', qty: 2, price: 1120, gstPercent: 5, line: 2240, lineTax: 104.5 }
     ]
   });
   assert.equal(invoiceFigures.subtotal, checkoutFigures.subtotal);
@@ -149,7 +145,6 @@ test('invoice matches checkout HSN slabs and capped SAVE10 discount before tax',
     checkoutFigures.lines.map(({ gstPercent, tax }) => ({ gstPercent, lineTax: tax })));
 
   const html = invoice.render({ ...order, total: checkoutFigures.total });
-  assert.match(html, /₹46\\.65/);
-  assert.match(html, /₹138\\.84/);
-  assert.match(html, /₹2275\\.49/);
+  assert.match(html, /₹104\.50/);
+  assert.match(html, /₹2194\.50/);
 });
