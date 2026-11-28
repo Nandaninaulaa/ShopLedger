@@ -119,3 +119,37 @@ test('CURRENT BEHAVIOUR: order #1008 with only 18% items and no coupon matches c
   assert.equal(checkoutFigures.tax, 90);
   assert.equal(checkoutFigures.total, 590);
 });
+
+test('invoice matches checkout HSN slabs and capped SAVE10 discount before tax', () => {
+  const items = [
+    { id: 1, name: 'Rice', sku: 'STP-001', price: 1000, qty: 1, hsn: '1006' },
+    { id: 6, name: 'Ghee', sku: 'DRY-001', price: 1240, qty: 1, hsn: '0405' }
+  ];
+  const { order, invoiceFigures, checkoutFigures } = calculateBoth(1004, items, 'SAVE10');
+
+  assert.deepEqual(invoiceFigures, {
+    subtotal: 2240,
+    discount: 150,
+    tax: 185.49,
+    cgst: 92.75,
+    sgst: 92.74,
+    total: 2275.49,
+    rows: [
+      { name: 'Rice', sku: 'STP-001', hsn: '1006', qty: 1, price: 1000, gstPercent: 5, line: 1000, lineTax: 46.65 },
+      { name: 'Ghee', sku: 'DRY-001', hsn: '0405', qty: 1, price: 1240, gstPercent: 12, line: 1240, lineTax: 138.84 }
+    ]
+  });
+  assert.equal(invoiceFigures.subtotal, checkoutFigures.subtotal);
+  assert.equal(invoiceFigures.discount, checkoutFigures.discount);
+  assert.equal(invoiceFigures.tax, checkoutFigures.tax);
+  assert.equal(invoiceFigures.cgst, checkoutFigures.cgst);
+  assert.equal(invoiceFigures.sgst, checkoutFigures.sgst);
+  assert.equal(invoiceFigures.total, checkoutFigures.total);
+  assert.deepEqual(invoiceFigures.rows.map(({ gstPercent, lineTax }) => ({ gstPercent, lineTax })),
+    checkoutFigures.lines.map(({ gstPercent, tax }) => ({ gstPercent, lineTax: tax })));
+
+  const html = invoice.render({ ...order, total: checkoutFigures.total });
+  assert.match(html, /₹46\\.65/);
+  assert.match(html, /₹138\\.84/);
+  assert.match(html, /₹2275\\.49/);
+});
